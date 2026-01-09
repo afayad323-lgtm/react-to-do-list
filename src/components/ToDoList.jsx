@@ -16,14 +16,35 @@ import { useState } from "react";
 import { useContext } from "react";
 import { TodosContext } from "../TodosContext";
 import { v4 as uuidv4 } from "uuid";
+import { useEffect } from "react";
 
 export default function ToDoList() {
+  //
+
   const { todos, setTodos } = useContext(TodosContext);
+  let todosToBeRendered = todos;
+  const [displayedTodosType, setDisplayedTodosType] = useState("all");
+  const completedTodos = todos.filter((t) => {
+    return t.isCompleted;
+  });
+  const notCompletedTodos = todos.filter((t) => {
+    return !t.isCompleted;
+  });
+  if (displayedTodosType == "completed") {
+    todosToBeRendered = completedTodos;
+  } else if (displayedTodosType == "non-completed") {
+    todosToBeRendered = notCompletedTodos;
+  }
 
   const [inputTitle, setInputTitle] = useState("");
-  const mainTodos = todos.map((t) => {
+
+  const mainTodos = todosToBeRendered.map((t) => {
     return <Todo key={t.id} todo={t} />;
   });
+  useEffect(() => {
+    const storageTodos = JSON.parse(localStorage.getItem("todos")) || [];
+    setTodos(storageTodos);
+  }, []);
   function handleAddClick() {
     const newTodo = {
       id: uuidv4(),
@@ -31,15 +52,26 @@ export default function ToDoList() {
       details: "",
       isCompleted: false,
     };
-    setTodos([...todos, newTodo]);
+    const updatedTodos = [...todos, newTodo];
+    setTodos(updatedTodos);
+    localStorage.setItem("todos", JSON.stringify(updatedTodos));
     setInputTitle("");
+  }
+
+  //filteration arrays
+
+  function changeDisplayedType(e) {
+    setDisplayedTodosType(e.target.value);
   }
 
   return (
     <React.Fragment>
       <CssBaseline />
       <Container maxWidth="md">
-        <Card sx={{ minWidth: 275 }}>
+        <Card
+          sx={{ minWidth: 275 }}
+          style={{ maxHeight: "80vh", overflow: "scroll" }}
+        >
           <CardContent>
             <Typography gutterBottom variant="h2" fontWeight="bold">
               مهامي
@@ -48,15 +80,16 @@ export default function ToDoList() {
 
             {/* start filter buttons */}
             <ToggleButtonGroup
-              // value={alignment}
+              color="primary"
+              value={displayedTodosType}
               exclusive
-              // onChange={handleAlignment}
+              onChange={changeDisplayedType}
               aria-label="text alignment"
               style={{ direction: "ltr", marginTop: "30px" }}
             >
-              <ToggleButton value="right">غير المنجز</ToggleButton>
-              <ToggleButton value="center">المنجز</ToggleButton>
-              <ToggleButton value="left">الكل</ToggleButton>
+              <ToggleButton value="non-completed">غير المنجز</ToggleButton>
+              <ToggleButton value="completed">المنجز</ToggleButton>
+              <ToggleButton value="all">الكل</ToggleButton>
             </ToggleButtonGroup>
             {/* end filter buttons */}
 
@@ -85,6 +118,7 @@ export default function ToDoList() {
                   onClick={() => {
                     handleAddClick();
                   }}
+                  disabled={inputTitle.length == 0}
                 >
                   اضافة
                 </Button>

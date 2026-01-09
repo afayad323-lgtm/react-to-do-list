@@ -33,6 +33,7 @@ export default function Todo({ todo }) {
       return t;
     });
     setTodos(updateTodos);
+    localStorage.setItem("todos", JSON.stringify(updateTodos));
   }
 
   function handleDeleteButton() {
@@ -50,10 +51,12 @@ export default function Todo({ todo }) {
 
     setTodos(updatTodo);
     setShowUpdateDialog(false);
+    localStorage.setItem("todos", JSON.stringify(updatTodo));
   }
   function deleteButton() {
     const delTodo = todos.filter((t) => t.id !== todo.id);
     setTodos(delTodo);
+    localStorage.setItem("todos", JSON.stringify(delTodo));
   }
   return (
     <>
@@ -140,7 +143,11 @@ export default function Todo({ todo }) {
             <Grid size={6}>
               <Typography
                 gutterBottom
-                sx={{ textAlign: "right", fontSize: "10px" }}
+                sx={{
+                  textAlign: "right",
+                  fontSize: "15px",
+                  textDecoration: todo.isCompleted ? "line-through" : "none",
+                }}
               >
                 {todo.title}
               </Typography>
